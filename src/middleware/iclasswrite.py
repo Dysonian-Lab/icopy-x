@@ -212,12 +212,14 @@ def writeDataBlock(typ, block, data, key):
         cmd += ' --elite'
     ret = executor.startPM3Task(cmd, TIMEOUT)
     if ret == -1:
+        executor.stopPM3Task()
         return -10
 
     # Iceman success: `Wrote block <N> / 0x<NN> ( ok )`
     # (cmdhficlass.c:3134). See _KW_WRBL_SUCCESS for citation detail.
     if executor.hasKeyword(_KW_WRBL_SUCCESS):
         return 0
+    executor.stopPM3Task()
     return -10
 
 

@@ -481,6 +481,8 @@ def parse_block(text, raw_bytes=None):
     result.pop('bit', None)
 
     raw_blk7 = result.get('raw_blk7', '').replace(' ', '')
+    if raw_blk7:
+        _log('Key#: {}'.format(raw_blk7.upper()))
     if re.fullmatch(r'[0-9A-Fa-f]{16}', raw_blk7) and int(raw_blk7, 16) != 0:
         result['derived_legacy'] = {'blk7': raw_blk7.upper(), 'source': 'decoder_reported'}
         result['blk7'] = raw_blk7.upper()
