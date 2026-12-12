@@ -35,6 +35,44 @@ Only H10301 is supported by this integration's LF write path. Other
 Wiegand formats may be valid LF formats, but this integration does not
 infer them from an arbitrary SEOS payload or raw legacy block.
 
+## DIY accessory hardware
+
+The DIY accessory is an HID multiCLASS SE reader (RP10/RP40) whose
+Wiegand output is captured by an ATmega32U4 Pro Micro (5V/16MHz)
+running the decoder firmware from the accessory repository linked
+above. The reader's internal SAM performs SE/SEOS authentication;
+the Pro Micro is a passive Wiegand sniffer and USB CDC serial bridge.
+
+| Reader wire | Color | Pro Micro pin |
+|---|---|---|
+| D0 | Green | Pin 2 |
+| D1 | White | Pin 3 |
+| VCC | Red | VCC (5V) |
+| GND | Black | GND |
+
+RP10/RP40 accept 5-16V; powering from Pro Micro VCC (5V) is fine.
+Common ground is mandatory: reader GND must connect to Pro Micro GND.
+
+Flashing the Pro Micro: disconnect the reader first. Uploads fail
+(and can appear to brick the board) with the reader connected. In
+Arduino IDE select SparkFun Pro Micro, ATmega32U4 (5V, 16MHz), upload
+the decoder sketch, then reconnect the reader.
+
+Bench check before connecting to the iCopy-X: open a serial monitor
+at 115200 baud, send `Who`, expect `ISE`. Present an SE/SEOS card to
+the reader, send `RD`, expect `OK` and a framed credential record;
+`??` means no card was captured since the last `RD`.
+
+### Troubleshooting
+
+- No menu entry: the accessory must answer `Who` with exact `ISE`
+  (see discovery notes below). Check the bench check above, the USB
+  cable (must be data-capable), and unplug/replug to retry probing.
+- Card beeps on the reader but `Blk7#` is zero/absent: legacy iCLASS
+  cards are not SE/SEOS; use the normal PM3 read/clone flow for those.
+- Write fails with no card detected: the blank goes on the iCopy-X
+  PM3 coil, not on the accessory reader.
+
 ## Using the accessory
 
 1. Connect the accessory by USB. **ICS Decoder** appears in the main menu
